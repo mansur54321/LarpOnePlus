@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#0E0E10" android:pathData="M37.00,41.00H71.00A13.00,13.00 0 0 1 84.00,54.00V54.00A13.00,13.00 0 0 1 71.00,67.00H37.00A13.00,13.00 0 0 1 24.00,54.00V54.00A13.00,13.00 0 0 1 37.00,41.00Z"/>
+    <path android:pathData="M28.50,54.00A8.50,8.50 0 1 1 45.50,54.00A8.50,8.50 0 1 1 28.50,54.00Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="28.50" android:startY="45.50" android:endX="45.50" android:endY="62.50"
+                android:startColor="#FFB36B" android:endColor="#FF4F8B"/>
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#FFB36B" android:pathData="M51.10,50.50H51.10A1.60,1.60 0 0 1 52.70,52.10V55.90A1.60,1.60 0 0 1 51.10,57.50H51.10A1.60,1.60 0 0 1 49.50,55.90V52.10A1.60,1.60 0 0 1 51.10,50.50Z"/>
+    <path android:fillColor="#FF8A73" android:pathData="M56.20,47.50H56.20A1.60,1.60 0 0 1 57.80,49.10V58.90A1.60,1.60 0 0 1 56.20,60.50H56.20A1.60,1.60 0 0 1 54.60,58.90V49.10A1.60,1.60 0 0 1 56.20,47.50Z"/>
+    <path android:fillColor="#FF5F8F" android:pathData="M61.30,44.50H61.30A1.60,1.60 0 0 1 62.90,46.10V61.90A1.60,1.60 0 0 1 61.30,63.50H61.30A1.60,1.60 0 0 1 59.70,61.90V46.10A1.60,1.60 0 0 1 61.30,44.50Z"/>
+    <path android:fillColor="#D86BFF" android:pathData="M66.40,48.50H66.40A1.60,1.60 0 0 1 68.00,50.10V57.90A1.60,1.60 0 0 1 66.40,59.50H66.40A1.60,1.60 0 0 1 64.80,57.90V50.10A1.60,1.60 0 0 1 66.40,48.50Z"/>
+    <path android:fillColor="#8C7CFF" android:pathData="M71.50,46.00H71.50A1.60,1.60 0 0 1 73.10,47.60V60.40A1.60,1.60 0 0 1 71.50,62.00H71.50A1.60,1.60 0 0 1 69.90,60.40V47.60A1.60,1.60 0 0 1 71.50,46.00Z"/>
+    <path android:fillColor="#5CB8FF" android:pathData="M76.60,50.00H76.60A1.60,1.60 0 0 1 78.20,51.60V56.40A1.60,1.60 0 0 1 76.60,58.00H76.60A1.60,1.60 0 0 1 75.00,56.40V51.60A1.60,1.60 0 0 1 76.60,50.00Z"/>
+</vector>
