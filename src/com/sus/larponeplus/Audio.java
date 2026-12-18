@@ -16,8 +16,8 @@ import java.util.Locale;
 final class Audio {
     /** Границы полос, Гц, логарифмически: первая — бас (бочка/сабы), последняя — тарелки. */
     private static final float[] EDGES = {35f, 120f, 300f, 800f, 2200f, 6000f, 14000f};
-    /** Окно нормировки: всё, что тише пика полосы на столько дБ, — ноль. */
-    private static final float RANGE_DB = 20f;
+    /** Окно нормировки: всё, что тише пика полосы на столько дБ, — ноль. Задаётся чувствительностью. */
+    volatile float rangeDb = 20f;
     /** Скорость, с которой «потолок» полосы опускается в тишине, дБ/с. */
     private static final float PEAK_DECAY_DB = 3f;
     /** Ниже этого потолок не опускается, чтобы не раздувать шум 8-битного захвата. */
@@ -178,7 +178,8 @@ final class Audio {
             e /= (hi[b] - lo[b] + 1);
             db[b] = (float) (10 * Math.log10(e / n + 1e-12));
             peak[b] = Math.max(Math.max(db[b], peak[b] - PEAK_DECAY_DB * dt), PEAK_FLOOR_DB);
-            float l = (db[b] - (peak[b] - RANGE_DB)) / RANGE_DB;
+            float range = rangeDb;
+            float l = (db[b] - (peak[b] - range)) / range;
             // Степень > 1: середина ниже, удары выше — полоски не стоят в потолке.
             out[b] = silent ? 0f : (float) Math.pow(Math.max(0f, Math.min(1f, l)), 1.4);
         }

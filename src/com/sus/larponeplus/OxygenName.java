@@ -48,7 +48,7 @@ final class OxygenName {
             XposedBridge.hookAllConstructors(pref, new XC_MethodHook() {
                 @Override
                 protected void afterHookedMethod(MethodHookParam p) {
-                    XposedHelpers.callMethod(p.thisObject, "setTitle", (CharSequence) NAME);
+                    if (Prefs.on(Prefs.OXYGEN)) XposedHelpers.callMethod(p.thisObject, "setTitle", (CharSequence) NAME);
                 }
             });
             final int brandId = XposedHelpers.getStaticIntField(
@@ -56,14 +56,14 @@ final class OxygenName {
             XposedHelpers.findAndHookMethod(Resources.class, "getText", int.class, new XC_MethodHook() {
                 @Override
                 protected void beforeHookedMethod(MethodHookParam p) {
-                    if ((Integer) p.args[0] == brandId) p.setResult(NAME);
+                    if ((Integer) p.args[0] == brandId && Prefs.on(Prefs.OXYGEN)) p.setResult(NAME);
                 }
             });
             XposedBridge.hookAllMethods(pref, "onBindViewHolder", new XC_MethodHook() {
                 @Override
                 protected void afterHookedMethod(MethodHookParam p) {
                     try {
-                        restyle(p.thisObject);
+                        if (Prefs.on(Prefs.OXYGEN)) restyle(p.thisObject);
                     } catch (Throwable t) {
                         Hook.log("settings: restyle", t);
                     }
@@ -99,7 +99,7 @@ final class OxygenName {
 
     /**
      * Холст как у drawable/brand_logo.png (663×183) в 2×: буквы на ширину ColorOS (x 32..631),
-     * заглавные по центру его строки; заливка белая с лёгким тёплым низом и мягкая тень, как у стеклянного логотипа 17.
+     * хвосты «y» и «g» кончаются там, где у ColorOS низ букв (y 140), иначе в них упирается подпись «17.0»; заливка белая с лёгким тёплым низом и мягкая тень, как у стеклянного логотипа 17.
      */
     private static synchronized Bitmap logo(Context ctx, int wordmark) {
         if (logo != null) return logo;
@@ -107,7 +107,7 @@ final class OxygenName {
         Drawable v = ctx.getDrawable(wordmark).mutate();
         float vw = v.getIntrinsicWidth(), vh = v.getIntrinsicHeight(); // 179×34: «O» 0..28, хвост «g» до 34
         int dw = 1198, dh = Math.round(dw * vh / vw);
-        int left = 64, top = Math.round(159 - dw / vw * 14f);
+        int left = 64, top = 280 - dh;
 
         Bitmap mark = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(mark);

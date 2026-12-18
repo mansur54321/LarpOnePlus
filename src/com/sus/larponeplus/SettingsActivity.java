@@ -1,0 +1,134 @@
+package com.sus.larponeplus;
+
+import android.app.Activity;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.graphics.Typeface;
+import android.os.Bundle;
+import android.util.TypedValue;
+import android.widget.CompoundButton;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.SeekBar;
+import android.widget.Switch;
+import android.widget.TextView;
+
+/** Экран модуля (открывается из LSPosed). Настройки читает Prefs внутри подцепленных процессов. */
+public class SettingsActivity extends Activity {
+    private SharedPreferences prefs;
+    private LinearLayout list;
+
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        ScrollView scroll = new ScrollView(this);
+        list = new LinearLayout(this);
+        list.setOrientation(LinearLayout.VERTICAL);
+        int pad = dp(20);
+        list.setPadding(pad, dp(8), pad, pad);
+        scroll.addView(list);
+        scroll.setFitsSystemWindows(true);
+        setContentView(scroll);
+
+        try {
+            //noinspection deprecation: LSPosed (xposedsharedprefs) делает такой файл доступным подцепленным процессам
+            prefs = getSharedPreferences(Prefs.FILE, Context.MODE_WORLD_READABLE);
+        } catch (SecurityException e) {
+            text("Модуль не активирован в LSPosed: настройки не сохранятся. Включите его и откройте экран снова.", 15, true);
+            return;
+        }
+
+        sw(Prefs.ISLAND, "Спектр в капсуле",
+                "Полоски в Fluid Cloud реагируют на музыку, цвет — по обложке. Применяется при следующем появлении капсулы.");
+        sensitivity();
+        sw(Prefs.CALC, "Пасхалка 1+ в калькуляторе", "«1 + =» показывает Never Settle.");
+        sw(Prefs.OXYGEN, "OxygenOS в «Об устройстве»",
+                "Логотип, перекрашенный шар и пасхалка OxygenOS. Применяется при следующем открытии раздела.");
+        versions();
+    }
+
+    private void sw(final String key, String title, String summary) {
+        Switch s = new Switch(this);
+        s.setText(title);
+        s.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
+        s.setChecked(prefs.getBoolean(key, true));
+        s.setPadding(0, dp(18), 0, dp(2));
+        s.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton b, boolean on) {
+                prefs.edit().putBoolean(key, on).apply();
+            }
+        });
+        list.addView(s);
+        text(summary, 13, false);
+    }
+
+    private void sensitivity() {
+        final TextView title = text("", 15, false);
+        title.setPadding(0, dp(14), 0, 0);
+        SeekBar bar = new SeekBar(this);
+        bar.setMax(100);
+        int v = prefs.getInt(Prefs.SENSITIVITY, Prefs.SENSITIVITY_DEFAULT);
+        bar.setProgress(v);
+        label(title, v);
+        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar s, int p, boolean user) {
+                label(title, p);
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar s) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar s) {
+                prefs.edit().putInt(Prefs.SENSITIVITY, s.getProgress()).apply();
+            }
+        });
+        list.addView(bar);
+        text("Выше — полоски прыгают сильнее и на тихой музыке; ниже — спокойнее.", 13, false);
+    }
+
+    private static void label(TextView t, int p) {
+        t.setText(String.format("Чувствительность: %d (окно %.0f дБ)", p, Prefs.rangeDb(p)));
+    }
+
+    private void versions() {
+        TextView h = text("Версии прошивки", 17, true);
+        h.setPadding(0, dp(28), 0, dp(4));
+        text("Модуль цепляется за внутренние имена этих приложений. После обновления ColorOS проверьте функции: "
+                + "если что-то сломается, модуль вернёт стоковый вид, а причину запишет в лог LSPosed.", 13, false);
+        PackageManager pm = getPackageManager();
+        for (int i = 0; i < Targets.PACKAGES.length; i++) {
+            String line;
+            try {
+                PackageInfo pi = pm.getPackageInfo(Targets.PACKAGES[i], 0);
+                boolean same = pi.getLongVersionCode() == Targets.TESTED[i];
+                line = Targets.LABELS[i] + "  " + pi.versionName + "\n"
+                        + (same ? "✓ проверено" : "⚠ новая версия (проверено на " + Targets.TESTED[i] + ")");
+            } catch (PackageManager.NameNotFoundException e) {
+                line = Targets.LABELS[i] + "\n— не найдено";
+            }
+            TextView t = text(line, 14, false);
+            t.setPadding(0, dp(10), 0, 0);
+        }
+    }
+
+    private TextView text(String s, int sp, boolean bold) {
+        TextView t = new TextView(this);
+        t.setText(s);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
+        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+        if (!bold && sp <= 13) t.setAlpha(0.7f);
+        t.setLayoutParams(new LinearLayout.LayoutParams(-1, -2));
+        list.addView(t);
+        return t;
+    }
+
+    private int dp(int v) {
+        return Math.round(v * getResources().getDisplayMetrics().density);
+    }
+}

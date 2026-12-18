@@ -1,0 +1,49 @@
+package com.sus.larponeplus;
+
+import de.robv.android.xposed.XSharedPreferences;
+
+/**
+ * Настройки из экрана модуля, читаются внутри SystemUI, калькулятора и Settings.
+ * Файл пишет SettingsActivity через MODE_WORLD_READABLE (LSPosed, meta-data xposedsharedprefs),
+ * перечитываем только когда он изменился — изменения подхватываются без перезапуска.
+ */
+final class Prefs {
+    static final String PKG = "com.sus.larponeplus";
+    static final String FILE = "larp";
+    static final String ISLAND = "island";
+    static final String CALC = "calc_egg";
+    static final String OXYGEN = "oxygen";
+    static final String SENSITIVITY = "sensitivity";
+    static final int SENSITIVITY_DEFAULT = 50;
+
+    private static XSharedPreferences prefs;
+
+    private static synchronized XSharedPreferences get() {
+        if (prefs == null) prefs = new XSharedPreferences(PKG, FILE);
+        else if (prefs.hasFileChanged()) prefs.reload();
+        return prefs;
+    }
+
+    static boolean on(String key) {
+        try {
+            return get().getBoolean(key, true);
+        } catch (Throwable t) {
+            return true;
+        }
+    }
+
+    /** Чувствительность 0..100 → окно нормировки полос: 50 = 20 дБ (как было), 100 = 8 дБ, 0 = 32 дБ. */
+    static float rangeDb() {
+        int s;
+        try {
+            s = get().getInt(SENSITIVITY, SENSITIVITY_DEFAULT);
+        } catch (Throwable t) {
+            s = SENSITIVITY_DEFAULT;
+        }
+        return rangeDb(s);
+    }
+
+    static float rangeDb(int sensitivity) {
+        return 32f - 0.24f * Math.max(0, Math.min(100, sensitivity));
+    }
+}

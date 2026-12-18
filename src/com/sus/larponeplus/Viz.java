@@ -46,8 +46,10 @@ final class Viz implements View.OnLayoutChangeListener {
             return;
         }
         Viz z = all.get(v);
-        if (voicePrint) {
+        // Выключено в настройках модуля — ведём себя как на чужой анимации: отдаём сток.
+        if (voicePrint && Prefs.on(Prefs.ISLAND)) {
             if (Engine.broken() || Engine.get().audioFailed()) return; // нет звука или была ошибка — оставляем сток
+            Engine.get().audio.rangeDb = Prefs.rangeDb();
             if (z == null) {
                 z = new Viz(v);
                 all.put(v, z);

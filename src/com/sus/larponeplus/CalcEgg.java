@@ -61,7 +61,7 @@ final class CalcEgg {
                         }
                         if (egg != null && egg.done()) egg.dismiss(); // и само нажатие обрабатывается дальше
                         Context ctx = v.getContext();
-                        if (v.getId() != id(ctx, "eq")) return;
+                        if (v.getId() != id(ctx, "eq") || !Prefs.on(Prefs.CALC)) return;
                         TextView formula = formula(p.thisObject, formulaCls);
                         if (formula == null || !"1+".contentEquals(formula.getText())) return;
                         if (egg == null) {

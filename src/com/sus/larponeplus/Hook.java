@@ -2,6 +2,7 @@ package com.sus.larponeplus;
 
 import de.robv.android.xposed.IXposedHookLoadPackage;
 import de.robv.android.xposed.XposedBridge;
+import de.robv.android.xposed.XposedHelpers;
 import de.robv.android.xposed.callbacks.XC_LoadPackage.LoadPackageParam;
 
 public class Hook implements IXposedHookLoadPackage {
@@ -15,8 +16,20 @@ public class Hook implements IXposedHookLoadPackage {
         XposedBridge.log(TAG + ": " + s + ": " + android.util.Log.getStackTraceString(t));
     }
 
+    /** Версия, на которой модуль не проверялся, — заметная строка в логе LSPosed (сами хуки при сбое откатываются к стоку). */
+    private static void checkVersion(LoadPackageParam lp) {
+        long tested = Targets.tested(lp.packageName);
+        if (tested < 0) return;
+        try {
+            long v = XposedHelpers.getLongField(lp.appInfo, "longVersionCode");
+            if (v != tested) log("UNTESTED " + lp.packageName + " versionCode=" + v + ", tested " + tested);
+        } catch (Throwable ignored) {
+        }
+    }
+
     @Override
     public void handleLoadPackage(LoadPackageParam lp) {
+        if (lp.isFirstApplication || "com.oplus.systemui.plugins".equals(lp.packageName)) checkVersion(lp);
         switch (lp.packageName) {
             case "com.android.systemui":
                 if (lp.isFirstApplication) Island.initSystemUi(lp.classLoader);
