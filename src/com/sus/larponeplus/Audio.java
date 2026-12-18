@@ -22,7 +22,8 @@ final class Audio {
     private static final float PEAK_DECAY_DB = 3f;
     /** Ниже этого потолок не опускается, чтобы не раздувать шум 8-битного захвата. */
     private static final float PEAK_FLOOR_DB = -42f;
-    private static final long POLL_MS = 33; // в такт 30 кадрам/с отрисовки
+    /** Опрос в такт кадрам отрисовки: чаще уровни всё равно никто не увидит. */
+    volatile long pollMs = 1000 / Prefs.FPS_DEFAULT;
     private static final long RELEASE_DELAY_MS = 1500;
 
     private final HandlerThread thread = new HandlerThread("LarpVizAudio");
@@ -38,6 +39,7 @@ final class Audio {
     private final float[] db = new float[Engine.BANDS];
     private final float[] peak = new float[Engine.BANDS];
     private final float[] levels = new float[Engine.BANDS];
+    private final float[] out = new float[Engine.BANDS];
     private long lastPoll;
     private float rms;
     private int polls, zeroPolls;
@@ -108,7 +110,7 @@ final class Audio {
                 Engine.fail("audio poll", t);
                 return;
             }
-            h.postDelayed(this, POLL_MS);
+            h.postDelayed(this, pollMs);
         }
     };
 
@@ -155,7 +157,7 @@ final class Audio {
 
     private void analyze() {
         long now = SystemClock.uptimeMillis();
-        float dt = lastPoll == 0 ? POLL_MS / 1000f : Math.min((now - lastPoll) / 1000f, 0.2f);
+        float dt = lastPoll == 0 ? pollMs / 1000f : Math.min((now - lastPoll) / 1000f, 0.2f);
         lastPoll = now;
         polls++;
 
@@ -171,7 +173,6 @@ final class Audio {
 
         boolean silent = rms < 1.5f / 128f;
         if (silent) zeroPolls++;
-        float[] out = new float[Engine.BANDS];
         for (int b = 0; b < Engine.BANDS; b++) {
             double e = 0;
             for (int k = lo[b]; k <= hi[b]; k++) e += re[k] * re[k] + im[k] * im[k];

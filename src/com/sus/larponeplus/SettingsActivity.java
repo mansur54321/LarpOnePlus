@@ -9,7 +9,10 @@ import android.graphics.Typeface;
 import android.os.Bundle;
 import android.util.TypedValue;
 import android.widget.CompoundButton;
+import android.view.View;
 import android.widget.LinearLayout;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.Switch;
@@ -43,6 +46,7 @@ public class SettingsActivity extends Activity {
         sw(Prefs.ISLAND, "Спектр в капсуле",
                 "Полоски в Fluid Cloud реагируют на музыку, цвет — по обложке. Применяется при следующем появлении капсулы.");
         sensitivity();
+        fps();
         sw(Prefs.CALC, "Пасхалка 1+ в калькуляторе", "«1 + =» показывает Never Settle.");
         sw(Prefs.OXYGEN, "OxygenOS в «Об устройстве»",
                 "Логотип, перекрашенный шар и пасхалка OxygenOS. Применяется при следующем открытии раздела.");
@@ -90,6 +94,30 @@ public class SettingsActivity extends Activity {
         });
         list.addView(bar);
         text("Выше — полоски прыгают сильнее и на тихой музыке; ниже — спокойнее.", 13, false);
+    }
+
+    private void fps() {
+        TextView t = text("Частота кадров спектра", 15, false);
+        t.setPadding(0, dp(14), 0, 0);
+        RadioGroup g = new RadioGroup(this);
+        g.setOrientation(LinearLayout.HORIZONTAL);
+        int cur = prefs.getInt(Prefs.FPS, Prefs.FPS_DEFAULT);
+        for (final int f : Prefs.FPS_OPTIONS) {
+            RadioButton b = new RadioButton(this);
+            b.setText(f + " к/с");
+            b.setChecked(f == cur);
+            b.setPadding(0, 0, dp(16), 0);
+            b.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    prefs.edit().putInt(Prefs.FPS, f).apply();
+                }
+            });
+            g.addView(b);
+        }
+        list.addView(g);
+        text("Меньше — экономнее батарея, но полоски двигаются ступеньками (стоковая анимация — 15). "
+                + "Применяется при следующем появлении капсулы.", 13, false);
     }
 
     private static void label(TextView t, int p) {

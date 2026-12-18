@@ -30,6 +30,9 @@ final class Viz implements View.OnLayoutChangeListener {
     Drawable lottie;
     boolean active;
     private int savedImageAlpha = 255;
+    /** Что нарисовано последним: высоты полосок в пикселях и цвет. */
+    private final int[] drawnPx = new int[BAR_X.length];
+    private int drawnColor;
 
     private Viz(ImageView v) {
         ref = new WeakReference<>(v);
@@ -50,6 +53,7 @@ final class Viz implements View.OnLayoutChangeListener {
         if (voicePrint && Prefs.on(Prefs.ISLAND)) {
             if (Engine.broken() || Engine.get().audioFailed()) return; // нет звука или была ошибка — оставляем сток
             Engine.get().audio.rangeDb = Prefs.rangeDb();
+            Engine.get().setFps(Prefs.fps());
             if (z == null) {
                 z = new Viz(v);
                 all.put(v, z);
@@ -103,6 +107,29 @@ final class Viz implements View.OnLayoutChangeListener {
                 && v.getWindowVisibility() == View.VISIBLE;
     }
 
+    /** Масштаб холста 72×72 под размер вьюхи, 0 — пока нет размера. */
+    private static float scale(ImageView v) {
+        int w = v.getWidth() - v.getPaddingLeft() - v.getPaddingRight();
+        int h = v.getHeight() - v.getPaddingTop() - v.getPaddingBottom();
+        return w <= 0 || h <= 0 ? 0f : Math.min(w, h) / CANVAS;
+    }
+
+    private static int barPx(float level, float s) {
+        return Math.round((BAR_MIN + level * (BAR_MAX - BAR_MIN)) * s);
+    }
+
+    /** Изменилось ли что-то заметное с прошлой отрисовки. */
+    boolean dirty(Engine e) {
+        ImageView v = ref.get();
+        if (v == null) return false;
+        float s = scale(v);
+        if (s == 0f || e.color() != drawnColor) return true;
+        for (int i = 0; i < drawnPx.length; i++) {
+            if (barPx(e.level(i), s) != drawnPx[i]) return true;
+        }
+        return false;
+    }
+
     private void updateBounds(View v) {
         bars.setBounds(0, 0, v.getWidth(), v.getHeight());
     }
@@ -142,15 +169,17 @@ final class Viz implements View.OnLayoutChangeListener {
             }
             Engine e = Engine.get();
             e.kick();
+            float s = scale(v);
+            if (s == 0f) return;
             int w = v.getWidth() - v.getPaddingLeft() - v.getPaddingRight();
             int h = v.getHeight() - v.getPaddingTop() - v.getPaddingBottom();
-            if (w <= 0 || h <= 0) return;
-            float s = Math.min(w, h) / CANVAS;
             float ox = v.getPaddingLeft() + (w - CANVAS * s) / 2f;
             float oy = v.getPaddingTop() + (h - CANVAS * s) / 2f;
-            paint.setColor(e.color());
+            drawnColor = e.color();
+            paint.setColor(drawnColor);
             float rad = BAR_W / 2f * s;
             for (int i = 0; i < BAR_X.length; i++) {
+                drawnPx[i] = barPx(e.level(i), s);
                 float bh = BAR_MIN + e.level(i) * (BAR_MAX - BAR_MIN);
                 r.set(ox + (BAR_X[i] - BAR_W / 2f) * s, oy + (BAR_Y - bh / 2f) * s,
                         ox + (BAR_X[i] + BAR_W / 2f) * s, oy + (BAR_Y + bh / 2f) * s);

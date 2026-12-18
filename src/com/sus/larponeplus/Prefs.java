@@ -15,6 +15,9 @@ final class Prefs {
     static final String OXYGEN = "oxygen";
     static final String SENSITIVITY = "sensitivity";
     static final int SENSITIVITY_DEFAULT = 50;
+    static final String FPS = "fps";
+    static final int FPS_DEFAULT = 30;
+    static final int[] FPS_OPTIONS = {15, 20, 30};
 
     private static XSharedPreferences prefs;
 
@@ -41,6 +44,16 @@ final class Prefs {
             s = SENSITIVITY_DEFAULT;
         }
         return rangeDb(s);
+    }
+
+    /** Кадров в секунду для спектра: 15, 20 или 30. */
+    static int fps() {
+        try {
+            int f = get().getInt(FPS, FPS_DEFAULT);
+            for (int o : FPS_OPTIONS) if (o == f) return f;
+        } catch (Throwable ignored) {
+        }
+        return FPS_DEFAULT;
     }
 
     static float rangeDb(int sensitivity) {

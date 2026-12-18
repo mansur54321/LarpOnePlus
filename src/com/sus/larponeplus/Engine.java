@@ -11,6 +11,7 @@ import android.os.PowerManager;
 import android.view.Choreographer;
 
 import java.util.Arrays;
+import java.util.List;
 
 /**
  * Главный поток SystemUI: кадры анимации, сглаживание уровней, цвет.
@@ -96,7 +97,21 @@ final class Engine implements Choreographer.FrameCallback {
     }
 
     private static volatile boolean broken;
-    private static final long FRAME_NS = 30_000_000L;
+    /** Интервал кадра спектра; задаётся настройкой частоты (сток рисует 15 кадров/с). */
+    private long frameNs = 1_000_000_000L / Prefs.FPS_DEFAULT;
+    /** Допуск: кадр, пришедший чуть раньше срока из-за сетки vsync, всё равно рисуем. */
+    private static final long SLACK_NS = 4_000_000L;
+
+    void setFps(int fps) {
+        frameNs = 1_000_000_000L / fps;
+        audio.pollMs = 1000 / fps;
+    }
+
+    /** Следующий кадр — сразу к сроку, без пробуждения на каждом vsync (на 120 Гц это 3 пустых из 4). */
+    private void postNext() {
+        long ms = (frameNs - 2 * SLACK_NS) / 1_000_000L;
+        Choreographer.getInstance().postFrameCallbackDelayed(this, Math.max(0, ms));
+    }
 
     /** Любая ошибка в нашем коде внутри SystemUI — выключаем модуль до перезапуска SystemUI и отдаём сток. */
     static void fail(String where, Throwable t) {
@@ -129,16 +144,17 @@ final class Engine implements Choreographer.FrameCallback {
     }
 
     private void frame(long ns) {
-        // 30 кадров/с: каждый кадр перерисовывает окно капсулы, на 60 Гц это ~30 % ядра (замер 18.12.2026).
-        if (lastNs != 0 && ns - lastNs < FRAME_NS) {
+        // Каждый кадр перерисовывает окно капсулы: на 60 кадрах/с это ~30 % ядра (замер 18.12.2026).
+        if (lastNs != 0 && ns - lastNs < frameNs - SLACK_NS) {
             Choreographer.getInstance().postFrameCallback(this);
             return;
         }
-        float dt = lastNs == 0 ? 1f / 30f : Math.min((ns - lastNs) / 1e9f, 0.1f);
+        float dt = lastNs == 0 ? frameNs / 1e9f : Math.min((ns - lastNs) / 1e9f, 0.1f);
         lastNs = ns;
 
+        List<Viz> views = Viz.snapshot();
         boolean visible = false;
-        for (Viz z : Viz.snapshot()) {
+        for (Viz z : views) {
             if (z.visible()) {
                 visible = true;
                 break;
@@ -164,10 +180,11 @@ final class Engine implements Choreographer.FrameCallback {
         }
 
         if (visible && interactive && (want || !settled)) {
-            for (Viz z : Viz.snapshot()) {
-                if (z.visible()) z.bars.invalidateSelf();
+            // Перерисовываем, только если полоска сдвинулась хотя бы на пиксель или меняется цвет.
+            for (Viz z : views) {
+                if (z.visible() && z.dirty(this)) z.bars.invalidateSelf();
             }
-            Choreographer.getInstance().postFrameCallback(this);
+            postNext();
         } else {
             running = false; // следующий кадр запустит draw() вьюхи или смена плеера
         }
