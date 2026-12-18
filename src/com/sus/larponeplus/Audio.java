@@ -22,7 +22,7 @@ final class Audio {
     private static final float PEAK_DECAY_DB = 3f;
     /** Ниже этого потолок не опускается, чтобы не раздувать шум 8-битного захвата. */
     private static final float PEAK_FLOOR_DB = -42f;
-    private static final long POLL_MS = 16;
+    private static final long POLL_MS = 33; // в такт 30 кадрам/с отрисовки
     private static final long RELEASE_DELAY_MS = 1500;
 
     private final HandlerThread thread = new HandlerThread("LarpVizAudio");

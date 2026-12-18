@@ -96,6 +96,7 @@ final class Engine implements Choreographer.FrameCallback {
     }
 
     private static volatile boolean broken;
+    private static final long FRAME_NS = 30_000_000L;
 
     /** Любая ошибка в нашем коде внутри SystemUI — выключаем модуль до перезапуска SystemUI и отдаём сток. */
     static void fail(String where, Throwable t) {
@@ -128,7 +129,12 @@ final class Engine implements Choreographer.FrameCallback {
     }
 
     private void frame(long ns) {
-        float dt = lastNs == 0 ? 1f / 60f : Math.min((ns - lastNs) / 1e9f, 0.1f);
+        // 30 кадров/с: каждый кадр перерисовывает окно капсулы, на 60 Гц это ~30 % ядра (замер 18.12.2026).
+        if (lastNs != 0 && ns - lastNs < FRAME_NS) {
+            Choreographer.getInstance().postFrameCallback(this);
+            return;
+        }
+        float dt = lastNs == 0 ? 1f / 30f : Math.min((ns - lastNs) / 1e9f, 0.1f);
         lastNs = ns;
 
         boolean visible = false;
