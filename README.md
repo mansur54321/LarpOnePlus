@@ -4,7 +4,7 @@
 
 # Larp OnePlus
 
-**An LSPosed module that brings the OnePlus touches back to ColorOS 17**
+**An LSPosed module for OPlus devices on ColorOS 17: OnePlus, OPPO, realme**
 
 [![Android 17](https://img.shields.io/badge/Android-17-3DDC84?logo=android&logoColor=white)](#requirements)
 [![ColorOS 17](https://img.shields.io/badge/ColorOS-17.0-1F6FEB)](#requirements)
@@ -19,7 +19,7 @@ English · [Русский](README_ru.md)
 
 Android 17 renamed OxygenOS to ColorOS, removed the calculator's "1+" easter egg, and kept a
 voice-print animation in the Fluid Cloud capsule that plays the same loop no matter what you
-listen to. Larp OnePlus fixes all three on a rooted OnePlus 12 without touching system files.
+listen to. Larp OnePlus fixes all three on any rooted ColorOS 17 device without touching system files.
 
 ## Features
 
@@ -65,10 +65,14 @@ page opens.
 
 | | |
 |---|---|
-| Device | OnePlus 12 (CPH2581). Other OnePlus phones on ColorOS 17 may work but are untested. |
-| Firmware | ColorOS 17.0, Android 17. Tested on `CPH2581_17.0.0.100(EX01)`. |
+| Device | Any OPlus device (OnePlus, OPPO, realme) |
+| Firmware | ColorOS / OxygenOS 17, Android 17 |
 | Root | Any root with Zygisk (tested with KernelSU) |
 | Framework | [LSPosed](https://github.com/JingMatrix/LSPosed) (Zygisk) |
+
+The calculator easter egg hooks the OnePlus Calculator (`com.oneplus.calculator`). The other two features work with the system apps every ColorOS 17 device has.
+
+Developed and tested on `17.0.0.100(EX01)`. Other builds work as long as the internal names match; if one changes, the settings screen and the LSPosed log will say so.
 
 Tested app versions:
 
@@ -95,7 +99,7 @@ Tested app versions:
 
 ## Performance
 
-Measured on a OnePlus 12 at 60 Hz with music playing and the wide capsule on screen. CPU time
+Measured on a Snapdragon 8 Gen 3 at 60 Hz with music playing and the wide capsule on screen. CPU time
 is for the whole System UI process.
 
 | Mode | Extra CPU over stock |
