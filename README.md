@@ -57,6 +57,12 @@ The About device card looks as if OxygenOS 17 had shipped:
 
 <br clear="left">
 
+### Shuffled PIN keypad
+
+The digits on the PIN screen move to new places every time it appears, so nobody can learn your
+code by watching your fingers or from smudges on the glass. Each digit keeps its own button
+action, so you always enter what you see. Off by default; turn it on in the module settings.
+
 ### Settings screen
 
 Open the module from LSPosed to:

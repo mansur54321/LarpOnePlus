@@ -50,14 +50,21 @@ public class SettingsActivity extends Activity {
         sw(Prefs.CALC, "Пасхалка 1+ в калькуляторе", "«1 + =» показывает Never Settle.");
         sw(Prefs.OXYGEN, "OxygenOS в «Об устройстве»",
                 "Логотип, перекрашенный шар и пасхалка OxygenOS. Применяется при следующем открытии раздела.");
+        sw(Prefs.PIN, "Перемешивать цифры PIN", false,
+                "Цифры на экране ввода PIN меняются местами при каждом показе: код не подсмотреть через плечо "
+                        + "и не угадать по следам пальцев. Применяется при следующем показе экрана ввода.");
         versions();
     }
 
     private void sw(final String key, String title, String summary) {
+        sw(key, title, true, summary);
+    }
+
+    private void sw(final String key, String title, boolean def, String summary) {
         Switch s = new Switch(this);
         s.setText(title);
         s.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
-        s.setChecked(prefs.getBoolean(key, true));
+        s.setChecked(prefs.getBoolean(key, def));
         s.setPadding(0, dp(18), 0, dp(2));
         s.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override

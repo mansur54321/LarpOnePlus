@@ -32,7 +32,10 @@ public class Hook implements IXposedHookLoadPackage {
         if (lp.isFirstApplication || "com.oplus.systemui.plugins".equals(lp.packageName)) checkVersion(lp);
         switch (lp.packageName) {
             case "com.android.systemui":
-                if (lp.isFirstApplication) Island.initSystemUi(lp.classLoader);
+                if (lp.isFirstApplication) {
+                    Island.initSystemUi(lp.classLoader);
+                    PinShuffle.hook(lp.classLoader);
+                }
                 break;
             case "com.oplus.systemui.plugins":
                 // Плагин SystemUI грузится внутрь процесса SystemUI отдельным загрузчиком.

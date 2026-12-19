@@ -13,6 +13,7 @@ final class Prefs {
     static final String ISLAND = "island";
     static final String CALC = "calc_egg";
     static final String OXYGEN = "oxygen";
+    static final String PIN = "pin_shuffle";
     static final String SENSITIVITY = "sensitivity";
     static final int SENSITIVITY_DEFAULT = 50;
     static final String FPS = "fps";
@@ -28,10 +29,14 @@ final class Prefs {
     }
 
     static boolean on(String key) {
+        return on(key, true);
+    }
+
+    static boolean on(String key, boolean def) {
         try {
-            return get().getBoolean(key, true);
+            return get().getBoolean(key, def);
         } catch (Throwable t) {
-            return true;
+            return def;
         }
     }
 
