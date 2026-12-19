@@ -1,10 +1,8 @@
 <div align="center">
 
-<img src="docs/icon.png" width="112" alt="Larp OnePlus icon">
+<img src="docs/banner.png" alt="Larp OnePlus: LSPosed module for ColorOS 17">
 
-# Larp OnePlus
-
-**An LSPosed module for OPlus devices on ColorOS 17: OnePlus, OPPO, realme**
+**For OPlus devices on ColorOS 17: OnePlus, OPPO, realme**
 
 [![Android 17](https://img.shields.io/badge/Android-17-3DDC84?logo=android&logoColor=white)](#requirements)
 [![ColorOS 17](https://img.shields.io/badge/ColorOS-17.0-1F6FEB)](#requirements)
@@ -25,9 +23,7 @@ listen to. Larp OnePlus fixes all three on any rooted ColorOS 17 device without 
 
 ### Real music spectrum in the Fluid Cloud capsule
 
-<img src="docs/island.png" alt="Stock capsule, then the module with a red and a yellow album cover">
-
-<sub>Stock animation · module with a red cover · module with a yellow cover</sub>
+<p align="center"><img src="docs/feature-island.png" alt="Stock capsule next to the module's capsule with a red and a yellow album cover"></p>
 
 - Six bars driven by the audio that is actually playing, from deep bass (35 Hz) to cymbals (14 kHz).
 - Bar colour follows the album art: the most saturated hue on the cover, lightened so it reads on the black capsule.
@@ -37,19 +33,29 @@ listen to. Larp OnePlus fixes all three on any rooted ColorOS 17 device without 
 
 ### "1+ =" easter egg in the Calculator
 
-<img src="docs/calc.png" width="420" alt="Typing 1+ and pressing = shows the red Never Settle banner">
+<img src="docs/feature-calc.png" align="right" width="340" alt="Typing 1+ and pressing = shows the red Never Settle banner">
 
-Type `1 + =` to get the red **Never Settle** banner. Calculator 17.2.16 still ships the animation,
-but the check that triggers it was removed. The module restores it, and hides the formula while
-the banner plays.
+Type `1 + =` to get the red **Never Settle** banner.
+
+Calculator 17.2.16 still ships the animation, but the check that triggers it was removed.
+The module restores it, and hides the formula while the banner plays.
+
+Once the banner settles, press any key: the formula comes back and the key works as usual.
+
+<br clear="right">
 
 ### OxygenOS in Settings → About device
 
-<img src="docs/about.png" alt="About device card with the OxygenOS 17.0 wordmark, and the long-press fireworks">
+<img src="docs/feature-about.png" align="left" width="320" alt="About device card with the OxygenOS 17.0 wordmark, and the long-press fireworks">
 
-- The OxygenOS wordmark and **17.0** in place of ColorOS, with the gradient orb recoloured to OnePlus red and blue.
-- A long press plays the fireworks easter egg with the OxygenOS logo.
-- The OS name on that page reads OxygenOS.
+The About device card looks as if OxygenOS 17 had shipped:
+
+- the OxygenOS wordmark and **17.0** in place of ColorOS;
+- the gradient orb recoloured to OnePlus red and blue;
+- a long press plays the fireworks easter egg with the OxygenOS logo;
+- the OS name on that page reads OxygenOS.
+
+<br clear="left">
 
 ### Settings screen
 
