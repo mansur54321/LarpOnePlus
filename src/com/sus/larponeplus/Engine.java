@@ -1,6 +1,6 @@
 package com.sus.larponeplus;
 
-import android.app.AndroidAppHelper;
+import android.app.Application;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -37,8 +37,16 @@ final class Engine implements Choreographer.FrameCallback {
     private long lastNs;
 
     static Engine get() {
-        if (instance == null) instance = new Engine(AndroidAppHelper.currentApplication());
+        if (instance == null) instance = new Engine(currentApplication());
         return instance;
+    }
+
+    private static Application currentApplication() {
+        try {
+            return (Application) Class.forName("android.app.ActivityThread").getMethod("currentApplication").invoke(null);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private Engine(Context app) {

@@ -34,14 +34,46 @@ public class SettingsActivity extends Activity {
         scroll.addView(list);
         scroll.setFitsSystemWindows(true);
         setContentView(scroll);
+        App.listen(onService);
+        build();
+        // Сервис LSPosed приходит чуть позже старта процесса; если его так и нет — модуль не включён.
+        list.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (App.service == null) build();
+            }
+        }, 1500);
+    }
 
-        try {
-            //noinspection deprecation: LSPosed (xposedsharedprefs) делает такой файл доступным подцепленным процессам
-            prefs = getSharedPreferences(Prefs.FILE, Context.MODE_WORLD_READABLE);
-        } catch (SecurityException e) {
-            text("Модуль не активирован в LSPosed: настройки не сохранятся. Включите его и откройте экран снова.", 15, true);
+    @Override
+    protected void onDestroy() {
+        App.unlisten(onService);
+        super.onDestroy();
+    }
+
+    private final Runnable onService = new Runnable() {
+        @Override
+        public void run() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    build();
+                }
+            });
+        }
+    };
+
+    private boolean waited;
+
+    private void build() {
+        list.removeAllViews();
+        if (App.service == null) {
+            text(waited ? "Нет связи с LSPosed: включите модуль в LSPosed и откройте экран снова."
+                    : "Подключение к LSPosed…", 15, true);
+            waited = true;
             return;
         }
+        prefs = App.service.getRemotePreferences(Prefs.FILE);
 
         sw(Prefs.ISLAND, "Спектр в капсуле",
                 "Полоски в Fluid Cloud реагируют на музыку, цвет — по обложке. Применяется при следующем появлении капсулы.");

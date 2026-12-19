@@ -17,9 +17,6 @@ import android.graphics.drawable.Drawable;
 import android.view.TextureView;
 import android.widget.ImageView;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedBridge;
-import de.robv.android.xposed.XposedHelpers;
 
 /**
  * «Об устройстве» в духе OxygenOS 17: раскладка, видео и стеклянный шар остаются от ColorOS 17,
@@ -43,25 +40,25 @@ final class OxygenName {
 
     static void hook(ClassLoader cl) {
         try {
-            Class<?> pref = XposedHelpers.findClass(PREF, cl);
+            Class<?> pref = Xp.findClass(PREF, cl);
             // Заголовок карточки — @string/device_brand_version_name = «ColorOS» (виден в поиске и TalkBack).
-            XposedBridge.hookAllConstructors(pref, new XC_MethodHook() {
+            Xp.hookAllConstructors(pref, new Xp.Hook() {
                 @Override
-                protected void afterHookedMethod(MethodHookParam p) {
-                    if (Prefs.on(Prefs.OXYGEN)) XposedHelpers.callMethod(p.thisObject, "setTitle", (CharSequence) NAME);
+                void after(Xp.Param p) throws Throwable {
+                    if (Prefs.on(Prefs.OXYGEN)) Xp.callMethod(p.thisObject, "setTitle", (CharSequence) NAME);
                 }
             });
-            final int brandId = XposedHelpers.getStaticIntField(
-                    XposedHelpers.findClass("com.android.settings.R$string", cl), "device_brand_version_name");
-            XposedHelpers.findAndHookMethod(Resources.class, "getText", int.class, new XC_MethodHook() {
+            final int brandId = Xp.getStaticIntField(
+                    Xp.findClass("com.android.settings.R$string", cl), "device_brand_version_name");
+            Xp.hook(Xp.findMethod(Resources.class, "getText", int.class), new Xp.Hook() {
                 @Override
-                protected void beforeHookedMethod(MethodHookParam p) {
+                void before(Xp.Param p) throws Throwable {
                     if ((Integer) p.args[0] == brandId && Prefs.on(Prefs.OXYGEN)) p.setResult(NAME);
                 }
             });
-            XposedBridge.hookAllMethods(pref, "onBindViewHolder", new XC_MethodHook() {
+            Xp.hookAllMethods(pref, "onBindViewHolder", new Xp.Hook() {
                 @Override
-                protected void afterHookedMethod(MethodHookParam p) {
+                void after(Xp.Param p) throws Throwable {
                     try {
                         if (Prefs.on(Prefs.OXYGEN)) restyle(p.thisObject);
                     } catch (Throwable t) {
@@ -75,24 +72,24 @@ final class OxygenName {
         }
     }
 
-    private static void restyle(Object pref) {
-        Context ctx = (Context) XposedHelpers.callMethod(pref, "getContext");
+    private static void restyle(Object pref) throws ReflectiveOperationException {
+        Context ctx = (Context) Xp.callMethod(pref, "getContext");
         int wordmark = ctx.getResources().getIdentifier("brand_logo_confidential", "drawable", ctx.getPackageName());
         if (wordmark == 0) return;
 
-        ImageView logoView = (ImageView) XposedHelpers.getObjectField(pref, "mAboutDeviceLogo");
+        ImageView logoView = (ImageView) Xp.getObjectField(pref, "mAboutDeviceLogo");
         if (logoView != null) logoView.setImageDrawable(new BitmapDrawable(ctx.getResources(), logo(ctx, wordmark)));
 
         // Логотип пасхалки (долгое нажатие): белый «ColorOS» → белый «OxygenOS» того же размера.
-        ImageView eggLogo = (ImageView) XposedHelpers.getObjectField(pref, "mColorEasterEggLogo");
+        ImageView eggLogo = (ImageView) Xp.getObjectField(pref, "mColorEasterEggLogo");
         if (eggLogo != null) eggLogo.setImageResource(wordmark);
 
-        ImageView topBg = (ImageView) XposedHelpers.getObjectField(pref, "mAboutDeviceTopBg");
+        ImageView topBg = (ImageView) Xp.getObjectField(pref, "mAboutDeviceTopBg");
         if (topBg != null) topBg.setColorFilter(OOS_TINT);
         Paint layer = new Paint();
         layer.setColorFilter(OOS_TINT);
         for (String f : new String[]{"mAboutDeviceTopVideoBg", "mAboutDeviceEasterEggVideoBg"}) {
-            TextureView tv = (TextureView) XposedHelpers.getObjectField(pref, f);
+            TextureView tv = (TextureView) Xp.getObjectField(pref, f);
             if (tv != null) tv.setLayerPaint(layer);
         }
     }

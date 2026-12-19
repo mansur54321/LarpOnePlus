@@ -10,9 +10,6 @@ import java.util.Collections;
 import java.util.Set;
 import java.util.WeakHashMap;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedBridge;
-import de.robv.android.xposed.XposedHelpers;
 
 /**
  * Эквалайзер в капсуле Fluid Cloud. Плагин SystemUI (SystemUIPlugin.apk) кладёт в
@@ -36,23 +33,27 @@ final class Island {
         // Плагин грузит com.android.systemui.shared.plugins.OPlusPluginClassLoader (подкласс PathClassLoader),
         // поля mBase/mPackages ему проставляют уже после конструктора. Поэтому цепляемся к первому
         // loadClass() этого загрузчика: он к тому моменту готов, а вьюх плагина ещё нет.
-        Class<?> oplusLoader = XposedHelpers.findClassIfExists(OPLUS_PLUGIN_LOADER, sysui);
+        Class<?> oplusLoader = Xp.findClassIfExists(OPLUS_PLUGIN_LOADER, sysui);
         if (oplusLoader == null) {
             Hook.log("island: " + OPLUS_PLUGIN_LOADER + " not found");
             return;
         }
-        XposedHelpers.findAndHookMethod(oplusLoader, "loadClass", String.class, boolean.class, new XC_MethodHook() {
-            @Override
-            protected void afterHookedMethod(MethodHookParam p) {
-                Object cl = p.thisObject;
-                if (cl == lastLoader || p.hasThrowable()) return;
-                if (String.valueOf(cl).contains(PLUGIN_APK)) {
-                    lastLoader = (ClassLoader) cl;
-                    hookPlugin((ClassLoader) cl, "loadClass:" + p.args[0]);
+        try {
+            Xp.hook(Xp.findMethod(oplusLoader, "loadClass", String.class, boolean.class), new Xp.Hook() {
+                @Override
+                void after(Xp.Param p) throws Throwable {
+                    Object cl = p.thisObject;
+                    if (cl == lastLoader || p.hasThrowable()) return;
+                    if (String.valueOf(cl).contains(PLUGIN_APK)) {
+                        lastLoader = (ClassLoader) cl;
+                        hookPlugin((ClassLoader) cl, "loadClass:" + p.args[0]);
+                    }
                 }
-            }
-        });
-        Hook.log("island: waiting for plugin loader");
+            });
+            Hook.log("island: waiting for plugin loader");
+        } catch (Throwable t) {
+            Hook.log("island: plugin loader not hooked", t);
+        }
     }
 
     static void hookPlugin(ClassLoader cl, String via) {
@@ -71,9 +72,9 @@ final class Island {
                 }
             }
             final Field lottieDrawable = drawableField;
-            XC_MethodHook onJson = new XC_MethodHook() {
+            Xp.Hook onJson = new Xp.Hook() {
                 @Override
-                protected void afterHookedMethod(MethodHookParam p) {
+                void after(Xp.Param p) throws Throwable {
                     try {
                         if (!(p.thisObject instanceof ImageView)) return;
                         ImageView v = (ImageView) p.thisObject;
@@ -92,7 +93,7 @@ final class Island {
                 Class<?>[] pt = m.getParameterTypes();
                 if (m.getReturnType() == void.class && !Modifier.isStatic(m.getModifiers())
                         && pt.length == 2 && pt[0] == String.class && pt[1] == String.class) {
-                    XposedBridge.hookMethod(m, onJson);
+                    Xp.hook(m, onJson);
                     n++;
                 }
             }

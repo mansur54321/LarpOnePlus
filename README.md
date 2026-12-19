@@ -7,7 +7,7 @@
 [![Android 17](https://img.shields.io/badge/Android-17-3DDC84?logo=android&logoColor=white)](#requirements)
 [![ColorOS 17](https://img.shields.io/badge/ColorOS-17.0-1F6FEB)](#requirements)
 [![LSPosed](https://img.shields.io/badge/LSPosed-Zygisk-8A2BE2)](https://github.com/JingMatrix/LSPosed)
-[![Xposed API](https://img.shields.io/badge/Xposed%20API-82-orange)](#build)
+[![libxposed API](https://img.shields.io/badge/libxposed%20API-102-orange)](https://github.com/libxposed/api)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/mansur54321/LarpOnePlus?include_prereleases)](https://github.com/mansur54321/LarpOnePlus/releases)
 
@@ -80,7 +80,7 @@ page opens.
 | Device | Any OPlus device (OnePlus, OPPO, realme) |
 | Firmware | ColorOS / OxygenOS 17, Android 17 |
 | Root | Any root with Zygisk (tested with KernelSU) |
-| Framework | [LSPosed](https://github.com/JingMatrix/LSPosed) (Zygisk) |
+| Framework | [LSPosed](https://github.com/JingMatrix/LSPosed) with libxposed API 101 or newer |
 
 The calculator easter egg hooks the OnePlus Calculator (`com.oneplus.calculator`). The other two features work with the system apps every ColorOS 17 device has.
 
@@ -142,4 +142,4 @@ recovery.
 
 ## License
 
-[GPL-3.0](LICENSE). `libs/xposed-api-82.jar` is the [Xposed API](https://github.com/rovo89/XposedBridge) by rovo89, Apache-2.0.
+[GPL-3.0](LICENSE). The jars in `libs/` are [libxposed](https://github.com/libxposed) `api`, `service` and `interface` 102.0.0, Apache-2.0.

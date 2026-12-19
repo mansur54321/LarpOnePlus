@@ -1,14 +1,13 @@
 package com.sus.larponeplus;
 
-import de.robv.android.xposed.XSharedPreferences;
+import android.content.SharedPreferences;
 
 /**
  * Настройки из экрана модуля, читаются внутри SystemUI, калькулятора и Settings.
- * Файл пишет SettingsActivity через MODE_WORLD_READABLE (LSPosed, meta-data xposedsharedprefs),
- * перечитываем только когда он изменился — изменения подхватываются без перезапуска.
+ * Это удалённые настройки libxposed: их хранит LSPosed, пишет SettingsActivity через XposedService,
+ * а в подцепленные процессы изменения приходят сами — без перезапуска.
  */
 final class Prefs {
-    static final String PKG = "com.sus.larponeplus";
     static final String FILE = "larp";
     static final String ISLAND = "island";
     static final String CALC = "calc_egg";
@@ -20,11 +19,14 @@ final class Prefs {
     static final int FPS_DEFAULT = 30;
     static final int[] FPS_OPTIONS = {15, 20, 30};
 
-    private static XSharedPreferences prefs;
+    private static volatile SharedPreferences prefs;
 
-    private static synchronized XSharedPreferences get() {
-        if (prefs == null) prefs = new XSharedPreferences(PKG, FILE);
-        else if (prefs.hasFileChanged()) prefs.reload();
+    static void init(SharedPreferences p) {
+        prefs = p;
+    }
+
+    /** null — настройки недоступны: вызывающие ловят исключение и берут значение по умолчанию. */
+    private static SharedPreferences get() {
         return prefs;
     }
 

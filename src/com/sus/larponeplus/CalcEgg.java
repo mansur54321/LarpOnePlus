@@ -28,8 +28,6 @@ import java.lang.reflect.Field;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedHelpers;
 
 /**
  * Пасхалка «1+ =» → «Never Settle». В калькуляторе 17.2.16 остались Lottie-файлы
@@ -46,10 +44,10 @@ final class CalcEgg {
 
     static void hook(final ClassLoader cl) {
         try {
-            final Class<?> formulaCls = XposedHelpers.findClass(FORMULA, cl);
-            XposedHelpers.findAndHookMethod(FRAGMENT, cl, "onClick", View.class, new XC_MethodHook() {
+            final Class<?> formulaCls = Xp.findClass(FORMULA, cl);
+            Xp.hook(Xp.findMethod(Xp.findClass(FRAGMENT, cl), "onClick", View.class), new Xp.Hook() {
                 @Override
-                protected void beforeHookedMethod(MethodHookParam p) {
+                void before(Xp.Param p) throws Throwable {
                     try {
                         View v = (View) p.args[0];
                         if (v == null) return;
@@ -222,14 +220,14 @@ final class CalcEgg {
                     == Configuration.UI_MODE_NIGHT_YES;
             Class<?> lottieCls = Class.forName(LOTTIE, true, ctx.getClassLoader());
             lottie = (View) lottieCls.getConstructor(Context.class).newInstance(ctx);
-            XposedHelpers.callMethod(lottie, "setAnimation",
+            Xp.callMethod(lottie, "setAnimation",
                     night ? "never_settle_animation_oos16_dark.json" : "never_settle_animation_oos16_light.json");
             lottie.setLayoutParams(new ViewGroup.LayoutParams(-1, -2));
 
             clip.addView(circle);
             h0.addView(lottie);
             lottie.setVisibility(View.VISIBLE);
-            XposedHelpers.callMethod(lottie, "playAnimation");
+            Xp.callMethod(lottie, "playAnimation");
             watchLottie(lottie, SystemClock.uptimeMillis());
 
             PathInterpolator scaleIn = new PathInterpolator(0.3f, 0f, 0.1f, 1f);
@@ -274,7 +272,7 @@ final class CalcEgg {
                     if (l != lottie) return; // уже закрыли или показали заново
                     boolean anim;
                     try {
-                        anim = (Boolean) XposedHelpers.callMethod(l, "isAnimating");
+                        anim = (Boolean) Xp.callMethod(l, "isAnimating");
                     } catch (Throwable t) {
                         anim = false;
                         started = true;
@@ -320,7 +318,7 @@ final class CalcEgg {
         private static void setInteraction(TextView formula, boolean enabled) {
             if (formula == null) return;
             try {
-                XposedHelpers.callMethod(formula, "setUserInteractionEnabled", enabled);
+                Xp.callMethod(formula, "setUserInteractionEnabled", enabled);
             } catch (Throwable t) {
                 formula.setFocusable(enabled);
                 formula.setClickable(enabled);

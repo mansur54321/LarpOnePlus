@@ -1,51 +1,65 @@
 package com.sus.larponeplus;
 
-import de.robv.android.xposed.IXposedHookLoadPackage;
-import de.robv.android.xposed.XposedBridge;
-import de.robv.android.xposed.XposedHelpers;
-import de.robv.android.xposed.callbacks.XC_LoadPackage.LoadPackageParam;
+import android.util.Log;
 
-public class Hook implements IXposedHookLoadPackage {
+import io.github.libxposed.api.XposedModule;
+
+/** Точка входа модуля (META-INF/xposed/java_init.list), libxposed API 101+. */
+public class Hook extends XposedModule {
     static final String TAG = "LarpOnePlus";
 
+    public Hook() {
+        Xp.module = this;
+    }
+
     static void log(String s) {
-        XposedBridge.log(TAG + ": " + s);
+        Xp.module.log(Log.INFO, TAG, s);
     }
 
     static void log(String s, Throwable t) {
-        XposedBridge.log(TAG + ": " + s + ": " + android.util.Log.getStackTraceString(t));
+        Xp.module.log(Log.ERROR, TAG, s, t);
     }
 
     /** Версия, на которой модуль не проверялся, — заметная строка в логе LSPosed (сами хуки при сбое откатываются к стоку). */
-    private static void checkVersion(LoadPackageParam lp) {
-        long tested = Targets.tested(lp.packageName);
+    private static void checkVersion(PackageReadyParam p) {
+        long tested = Targets.tested(p.getPackageName());
         if (tested < 0) return;
         try {
-            long v = XposedHelpers.getLongField(lp.appInfo, "longVersionCode");
-            if (v != tested) log("UNTESTED " + lp.packageName + " versionCode=" + v + ", tested " + tested);
+            long v = Xp.getLongField(p.getApplicationInfo(), "longVersionCode");
+            if (v != tested) log("UNTESTED " + p.getPackageName() + " versionCode=" + v + ", tested " + tested);
         } catch (Throwable ignored) {
         }
     }
 
     @Override
-    public void handleLoadPackage(LoadPackageParam lp) {
-        if (lp.isFirstApplication || "com.oplus.systemui.plugins".equals(lp.packageName)) checkVersion(lp);
-        switch (lp.packageName) {
+    public void onPackageReady(PackageReadyParam p) {
+        String pkg = p.getPackageName();
+        boolean first = p.isFirstPackage();
+        if (first || "com.oplus.systemui.plugins".equals(pkg)) checkVersion(p);
+        if (first) {
+            try {
+                Prefs.init(getRemotePreferences(Prefs.FILE));
+            } catch (Throwable t) {
+                log("prefs unavailable, using defaults", t);
+            }
+        }
+        ClassLoader cl = p.getClassLoader();
+        switch (pkg) {
             case "com.android.systemui":
-                if (lp.isFirstApplication) {
-                    Island.initSystemUi(lp.classLoader);
-                    PinShuffle.hook(lp.classLoader);
+                if (first) {
+                    Island.initSystemUi(cl);
+                    PinShuffle.hook(cl);
                 }
                 break;
             case "com.oplus.systemui.plugins":
                 // Плагин SystemUI грузится внутрь процесса SystemUI отдельным загрузчиком.
-                Island.hookPlugin(lp.classLoader, "loadPackage");
+                Island.hookPlugin(cl, "packageReady");
                 break;
             case "com.oneplus.calculator":
-                if (lp.isFirstApplication) CalcEgg.hook(lp.classLoader);
+                if (first) CalcEgg.hook(cl);
                 break;
             case "com.android.settings":
-                if (lp.isFirstApplication) OxygenName.hook(lp.classLoader);
+                if (first) OxygenName.hook(cl);
                 break;
         }
     }

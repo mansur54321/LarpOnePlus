@@ -7,7 +7,7 @@
 [![Android 17](https://img.shields.io/badge/Android-17-3DDC84?logo=android&logoColor=white)](#требования)
 [![ColorOS 17](https://img.shields.io/badge/ColorOS-17.0-1F6FEB)](#требования)
 [![LSPosed](https://img.shields.io/badge/LSPosed-Zygisk-8A2BE2)](https://github.com/JingMatrix/LSPosed)
-[![Xposed API](https://img.shields.io/badge/Xposed%20API-82-orange)](#сборка)
+[![libxposed API](https://img.shields.io/badge/libxposed%20API-102-orange)](https://github.com/libxposed/api)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/mansur54321/LarpOnePlus?include_prereleases)](https://github.com/mansur54321/LarpOnePlus/releases)
 
@@ -80,7 +80,7 @@
 | Устройство | Любое устройство OPlus (OnePlus, OPPO, realme) |
 | Прошивка | ColorOS / OxygenOS 17, Android 17 |
 | Root | Любой с Zygisk (проверено на KernelSU) |
-| Фреймворк | [LSPosed](https://github.com/JingMatrix/LSPosed) (Zygisk) |
+| Фреймворк | [LSPosed](https://github.com/JingMatrix/LSPosed) с libxposed API 101 или новее |
 
 Пасхалка цепляется к калькулятору OnePlus (`com.oneplus.calculator`). Остальные две функции работают с системными приложениями, которые есть на любом устройстве с ColorOS 17.
 
@@ -141,4 +141,4 @@ OnePlus, OxygenOS и ColorOS — товарные знаки их владель
 
 ## Лицензия
 
-[GPL-3.0](LICENSE). `libs/xposed-api-82.jar` — [Xposed API](https://github.com/rovo89/XposedBridge) от rovo89, Apache-2.0.
+[GPL-3.0](LICENSE). В `libs/` лежат [libxposed](https://github.com/libxposed) `api`, `service` и `interface` 102.0.0, Apache-2.0.

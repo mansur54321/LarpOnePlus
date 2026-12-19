@@ -10,8 +10,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedHelpers;
 
 /**
  * Перемешивает цифры на экране ввода PIN при каждом показе. Цифра и её обработчик
@@ -29,15 +27,15 @@ final class PinShuffle {
 
     static void hook(ClassLoader cl) {
         try {
-            final Class<?> pinView = XposedHelpers.findClass(PIN_VIEW, cl);
-            final Class<?> dialClass = XposedHelpers.findClass(DIAL, cl);
-            XposedHelpers.findAndHookMethod(CONTROLLER, cl, "onResume", int.class, new XC_MethodHook() {
+            final Class<?> pinView = Xp.findClass(PIN_VIEW, cl);
+            final Class<?> dialClass = Xp.findClass(DIAL, cl);
+            Xp.hook(Xp.findMethod(Xp.findClass(CONTROLLER, cl), "onResume", int.class), new Xp.Hook() {
                 @Override
-                protected void afterHookedMethod(MethodHookParam p) {
+                void after(Xp.Param p) throws Throwable {
                     try {
-                        Object view = XposedHelpers.getObjectField(p.thisObject, "mView");
+                        Object view = Xp.getObjectField(p.thisObject, "mView");
                         if (!pinView.isInstance(view)) return;
-                        Object dial = XposedHelpers.getObjectField(view, "keyboardWidget");
+                        Object dial = Xp.getObjectField(view, "keyboardWidget");
                         if (dialClass.isInstance(dial)) arrange(dial, Prefs.on(Prefs.PIN, false));
                     } catch (Throwable t) {
                         Hook.log("pin: keypad left unchanged", t);
@@ -50,8 +48,8 @@ final class PinShuffle {
         }
     }
 
-    private static void arrange(Object dial, boolean shuffle) {
-        List<?> views = (List<?>) XposedHelpers.getObjectField(dial, "progressiveKeyViews");
+    private static void arrange(Object dial, boolean shuffle) throws ReflectiveOperationException {
+        List<?> views = (List<?>) Xp.getObjectField(dial, "progressiveKeyViews");
         List<CharSequence> base = original.get(dial);
         if (base == null) {
             if (!shuffle) return; // ещё не трогали — стоковый порядок
@@ -88,10 +86,10 @@ final class PinShuffle {
         final CharSequence text;
         final View.OnClickListener listener;
 
-        Key(TextView v) {
+        Key(TextView v) throws ReflectiveOperationException {
             text = v.getText();
-            listener = (View.OnClickListener) XposedHelpers.getObjectField(
-                    XposedHelpers.callMethod(v, "getListenerInfo"), "mOnClickListener");
+            listener = (View.OnClickListener) Xp.getObjectField(
+                    Xp.callMethod(v, "getListenerInfo"), "mOnClickListener");
             if (listener == null) throw new IllegalStateException("key without listener");
         }
 
