@@ -28,7 +28,7 @@ listen to. Larp OnePlus fixes all three on any rooted ColorOS 17 device without 
 - Six bars driven by the audio that is actually playing, from deep bass (35 Hz) to cymbals (14 kHz).
 - Bar colour follows the album art: the most saturated hue on the cover, lightened so it reads on the black capsule.
 - Fast attack and soft release, so a kick drum hits right away and the bars don't flicker.
-- Adjustable sensitivity and frame rate (15, 20 or 30 fps).
+- Adjustable sensitivity and frame rate (15, 20 or 30 fps). At 30 fps it costs about 8 % of one CPU core over the stock animation.
 - Runs only while the capsule is on screen, the screen is on and music is playing. Any error hands the capsule back to the stock animation.
 
 ### "1+ =" easter egg in the Calculator
@@ -103,40 +103,6 @@ Tested app versions:
 > ColorOS 17 shows music as a compact chip (cover and progress ring) by default.
 > Tap it to expand the capsule; that's where the spectrum lives.
 
-## Performance
-
-Measured on a Snapdragon 8 Gen 3 at 60 Hz with music playing and the wide capsule on screen. CPU time
-is for the whole System UI process.
-
-| Mode | Extra CPU over stock |
-|---|---|
-| 30 fps (default) | ≈ 8 % of one core |
-| 20 fps | ≈ 5.5 % |
-| 15 fps (same as the stock animation) | ≈ 4 % |
-
-How the cost is kept down:
-- The capsule is redrawn only when a bar moves by at least one pixel or the colour changes.
-- The frame loop sleeps until the next frame is due instead of waking on every vsync.
-- Audio is sampled at the same rate as the frames.
-- The audio capture is released 1.5 s after the capsule hides.
-
-In the compact chip the module does nothing.
-
-## How it works
-
-| File | Process | What it does |
-|---|---|---|
-| `Island.java` | System UI | Finds the voice-print Lottie animation inside the Fluid Cloud plugin, which loads through its own class loader. |
-| `Viz.java` | System UI | Hides the stock bars and draws its own through the view's `ViewOverlay`, so they inherit the capsule's alpha, scale and clip. |
-| `Audio.java` | System UI | Reads the output mix (`Visualizer`, session 0) on a background thread. Runs its own 1024-point FFT with a Hann window and splits it into six log-spaced bands. Each band has an adaptive peak. |
-| `Engine.java` | System UI | Frame loop on `Choreographer`: smooths the levels, fades the colour, stops when nothing is visible. |
-| `Media.java` | System UI | Tracks active media sessions and picks the dominant colour of the cover from a 36-bin hue histogram. |
-| `CalcEgg.java` | Calculator | Re-implements the OxygenOS 16 easter egg using the animation still bundled in the app. |
-| `OxygenName.java` | Settings | Renames the OS, draws the OxygenOS wordmark from the system's own resource, and recolours the orb and the easter-egg video with a colour matrix. |
-| `SettingsActivity.java`, `Prefs.java` | Module, hooked apps | Settings shared through LSPosed's `XSharedPreferences`, picked up live. |
-
-The module ships no OnePlus artwork. Every logo and animation it shows is already on the device.
-
 ## Build
 
 No Gradle. You need:
@@ -163,7 +129,8 @@ The APK is signed with your local debug keystore (`~/.android/debug.keystore`).
 ## Disclaimer
 
 This is a personal fan project. It is not affiliated with or endorsed by OnePlus or OPPO.
-OnePlus, OxygenOS and ColorOS are trademarks of their respective owners. Hooking system
+OnePlus, OxygenOS and ColorOS are trademarks of their respective owners. The module ships no
+OnePlus artwork: every logo and animation it shows is already on the device. Hooking system
 processes carries some risk: keep a way to disable LSPosed modules, such as safe mode or
 recovery.
 
